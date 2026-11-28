@@ -1,6 +1,8 @@
 # Changes
 
-## Unreleased
+## Version 0.7.2
+
+Released 2026-11-28
 
 ### Fixed
 
