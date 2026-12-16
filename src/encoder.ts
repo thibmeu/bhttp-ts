@@ -1,5 +1,6 @@
 import { MAX as VLI_MAX, MIN as VLI_MIN, length as vliLength, writeTo } from "quicvarint";
 import * as errors from "./errors";
+import { requestOrigin } from "./request-origin";
 import { BHttpRequestStreamEncoder, BHttpResponseStreamEncoder, trimOws } from "./stream-encoder";
 
 // Request control data uses UTF-8. Header fields use opaque ByteString octets.
@@ -12,6 +13,7 @@ function requestUrl(request: Request): URL {
 			"BHTTP Fetch requests require a host and a slash-prefixed path",
 		);
 	}
+	requestOrigin(url.protocol.slice(0, -1), url.host, request.headers);
 	return url;
 }
 

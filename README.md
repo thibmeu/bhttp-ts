@@ -171,12 +171,13 @@ informational responses, headers, and trailers. Body and padding bytes are
 excluded. Set `new BHttpDecoder({ maxMetadataSize })` to override it.
 The Fetch request APIs support `http`, `https`, and other URI schemes the runtime
 can represent with a host and a slash-prefixed path. On decode, an empty
-authority may be supplied by the Host header. If both are present, they must
-identify the same host and port. The manual framing APIs expose request
-control data directly for other URI forms.
+authority may be supplied by the Host header. On encode and decode, if both are
+present, they must identify the same host and port. The Fetch encoders reject
+a mismatched Host with `InvalidMessageError` before reading the body.
+The manual framing APIs expose request control data directly for other URI forms.
 
-Decoded field values reject NUL, CR, and LF. Surrounding spaces and tabs
-are normalized for compatibility with Fetch.
+Decoders reject field values containing NUL, CR, or LF and values that start
+or end with a space or tab. Encoders strip surrounding spaces and tabs.
 
 ### BHttpRequestStreamEncoder / BHttpResponseStreamEncoder
 

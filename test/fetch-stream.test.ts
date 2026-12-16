@@ -52,7 +52,35 @@ describe("Fetch streaming API", () => {
 		const decoder = new BHttpDecoder();
 		expect(decoder.decodeRequest(bytes).url).toBe(expected);
 		expect((await decoder.decodeRequestStream(streamOf(bytes))).url).toBe(expected);
+
+		const request = new Request(expected, { headers: { host } });
+		const encoder = new BHttpEncoder();
+		expect(decoder.decodeRequest(await encoder.encodeRequest(request)).url).toBe(expected);
+		expect((await decoder.decodeRequestStream(encoder.encodeRequestStream(request))).url).toBe(
+			expected,
+		);
 	});
+
+	// Browsers discard Host on Request construction.
+	const supportsHost = new Request("https://example.com/", {
+		headers: { host: "other.test" },
+	}).headers.has("host");
+	it
+		.skipIf(!supportsHost)
+		.each(["other.test", "example.com:8443", "example.com/path", "example.com:invalid", ""])(
+		"rejects invalid Host %j before consuming the request body",
+		async (host) => {
+			const request = new Request("https://example.com/", {
+				method: "POST",
+				headers: { host },
+				body: "hello",
+			});
+			const encoder = new BHttpEncoder();
+			await expect(encoder.encodeRequest(request)).rejects.toThrow(InvalidMessageError);
+			expect(() => encoder.encodeRequestStream(request)).toThrow(InvalidMessageError);
+			expect(await request.text()).toBe("hello");
+		},
+	);
 
 	it.each(["file:///tmp/example.txt", "web+demo:/path", "web+demo://example.com"])(
 		"rejects unsupported Fetch request targets during encoding (%s)",

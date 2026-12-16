@@ -1,5 +1,6 @@
 import { tryReadFrom, MAX as VLI_MAX } from "quicvarint";
 import * as errors from "./errors";
+import { requestOrigin } from "./request-origin";
 import {
 	type BHttpStreamDecoderOptions,
 	BODYLESS_REQUEST_ERROR,
@@ -21,24 +22,7 @@ function requestUrl(scheme: string, authority: string, path: string, headers: He
 		throw new errors.InvalidMessageError("Invalid path");
 	}
 
-	const host = headers.get("host");
-	authority ||= host ?? "";
-	const origin = requestOrigin(scheme, authority);
-	if (
-		host !== null &&
-		host !== authority &&
-		new URL(requestOrigin(scheme, host)).host.toLowerCase() !== new URL(origin).host.toLowerCase()
-	) {
-		throw new errors.InvalidMessageError("Host header does not match request authority");
-	}
-	return origin + path;
-}
-
-function requestOrigin(scheme: string, authority: string): string {
-	if (authority === "" || /[/\\?#@,\s]/.test(authority)) {
-		throw new errors.InvalidMessageError("Invalid authority");
-	}
-	return `${scheme}://${authority}`;
+	return requestOrigin(scheme, authority, headers) + path;
 }
 
 function createRequest(
