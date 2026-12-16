@@ -1,5 +1,15 @@
 # Changes
 
+## Version 1.0.0
+
+Released 2026-12-16
+
+### Fixed
+
+- Both buffered and streaming Fetch request encoders now reject an invalid
+  Host header or a Host that disagrees with the URL authority before reading
+  the body. They use the same host and port comparison as the decoders.
+
 ## Version 0.7.2
 
 Released 2026-11-28
